@@ -1,1 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Administration</title>
+    <link rel="stylesheet" href="/CSS/textPage.css">
+</head>
+<body>
+<h1>Network Administration</h1>
+
+
+<section>
+    <h2>Connecting to Servers</h2>
+    <h3>SSH</h3>
+    <p>debianSRVR</p>
+    <pre><code>
+    TERM=xterm ssh ethan@192.168.99.69 -p 6571    
+    </code></pre><br>
+    <p>archSRVR</p>
+    <pre><code>
+    TERM=xterm ssh ethan@192.168.99.29 -p 22
+    </code></pre><br>
+    <h3>File Server</h3>
+    <p>Data Pools</p>
+    <pre><code>
+    sudo zpool import 
+    sudo zpool import datapool 
+    sudo zfs list
+    sudo zpool export datapool
+    zpool list
+    zfs list
+    </code></pre><br>
+    <p>Import zpool to alternate location</p>
+    <pre><code>
+    sudo zpool import -l -o altroot=/pools datapool
+    zfs list
+    </code></pre><br>
+</section>
+
+
+<section>
+    <h2>Accessing an SMB Share With Arch Linux Machines</h2>
+    <p>To see which shares are available on a given host, run:</p>
+    <pre><code>
+    /usr/bin/smbclient -L 192.168.99.29
+    </code></pre>
+    <p>Mount</p>
+    <pre><code>
+    sudo mount --mkdir -t cifs //192.168.99.29/EMP /mnt/arch --verbose -o username=emp,password=2455,workgroup=PAESINO
+    </code></pre>
+    <p>Umount</p>
+    <pre><code>
+    sudo umount /mnt/arch
+    </code></pre>
+    <p>What user has connected to the shared directory</p>
+    <pre><code>
+    sudo /usr/bin/smbstatus
+    </code></pre>
+</section>
+
+
+<section>
+<h2>Photo Prism</h2>
+
+<h3>Starting Photo Prism</h3>
+<p>Before starting up Photo Prism on Debian Linux Server you <span class="objectName">must first</span> import the zfs pool. The <code>originals</code> folder is on the zfs pool. You than <code>must map</code> the smbshare directory from nebula Server for cron job to be perform nightly.</p>
+<p>You <span class="objectName">must ensured</span> that the <code>originals</code> folder is already being mapped onto the Debian Linux Server.</originals></p>
+
+<h3>On Debian Linux Server - Photo and video will permanently live here.</h3>
+<p>Photo and video will stay here forever. The file are write directly into a zfs stroage pool. The Photo Prism's orignals folder actually live inside the zfs pool.</p>
+<p>There is plan to have a back up of all file in the orginals folder to a different zfs pool. That pool will be on the same system but a separate physical drive.</p>
+
+<h2>Start Photo Prism Server</h2>
+<pre><code>
+tmux
+cd docker 
+sudo docker compose up -d
+sudo docker compose up
+</code></pre><br>
+<p>Stop the server</p>
+<pre><code>
+sudo docker compose stop
+</code></pre><br>
+</section>
+
+
+
+<section>
+    <h2>cron job scheduler</h2>
+    <p>We are using <code>cronie</code>. For installation and and usage <a href="https://wiki.archlinux.org/title/cron"> you can go directly to source.</a></p>
+    <p>View example of job definition. Your actual crontab lives somewhere in /var/spool (typically), but you should never touch your actual crontab and you should never need to, either - use crontab -e instead.</p>
+    <p>Don't worry, your actual crontab lives in a non-volatile location on disk.</p>
+    <pre><code>
+    cat /etc/crontab
+    </code></pre><br>
+    <p>Tipical commands</p>
+    <pre><code>
+    crontab -l
+    </code></pre><br>
+    <p>Edit crontab for the current user. crontab -e opens a file in /tmp instead of the actual crontab so that it can check your new crontab for errors and prevent you from overwriting your actual crontab with those errors. If there are no errors, then your actual crontab will be updated. If crontab -e just wrote straight to your actual crontab, then you would risk all of your cronjobs failing to run due to a syntax error in your new crontab.</p>
+    <pre><code>
+    crontab -e
+    </code></pre><br>
+    <p>Crontab for <code>root</code> to execute the command</p>
+    <pre><code>
+    sudo crontab -u root -l 
+    sudo crontab -u root -e
+    </code></pre><br>
+    <p>Current running crontab on file</p>
+    <pre><code>
+    find "/mnt/arch/photoPrism/" -type f -exec mv -n -v {} /photoPrism/import/ \;
+    </code></pre>
+
+</section>
+
+
+<section>
+    <h2>Pack UP before you move</h2>
+    <p>Reformating the drive? Installing new OS? Deleting system? File you need to pack up and directory you need to tripple check.</p>
+    <h3>Debian Server</h3>
+    <pre><code>
+    /etc/samba/smb.conf
+    /empSMB
+    /maybeTrash
+    /photoPrism/storage
+    /docker
+    /home
+    /publicShare
+    </code></pre>
+    <h3>nebula Server</h3>
+    <pre><code>
+    /home
+    /home/ethan/smbshare
+    /usr/local/www/nextcloud
+    mariaDB's data
+    </code></pre>
+    <h3>Window 11</h3>
+    <pre><code>
+
+    </code></pre>
+    <h3>Mac Book</h3>
+    <pre><code>
+
+    </code></pre>
+    <h3>iPhone</h3>
+    <pre><code>
+
+    </code></pre>
+</section>
+
+
+<section>
+    <h2>UFW Firewall</h2>
+    <p><a href="https://wiki.archlinux.org/title/Category:Firewalls">Go directly to source reference</a></p>
+    <p>Arch Linux comes with two options for managing a firewall, neither of which is enabled automatically. The stock Linux kernel includes the netfilter packet filtering framework which can be managed by either of the following:</p>
+</section>
+
+
+
+
+<section>
+<h2>Default router</h2>
+<p>Every system that wants to make connections beyond the directly connected networks (the internet in other words) must have a default route on their routing table. In FreeBSD when you're not using DHCP this is done by setting the defaultrouter setting in <code>rc.conf</code>. Let's say the LAN address of your router is 192.168.1.1 then the correct setting would be:</p>
+    <pre><code>
+    defaultrouter="192.168.1.1"
+    </code></pre><br>
+<p>There is no need to reboot after adding that setting, you can simply do service routing start.</p>
+<p>You will know if the default route has been set by looking at the routing table with netstat -nr and checking if there's an entry that has default in the first column. This is from one of my systems as an example:</p>
+    <pre><code>
+        $ netstat -nr
+        Routing tables
+        
+        Internet:
+        Destination        Gateway            Flags      Netif Expire
+        default            10.71.14.1         UGS      vtnet0
+        10.71.14.0/24      link#1             U        vtnet0
+        10.71.14.12        link#1             UHS         lo0
+        127.0.0.1          link#2             UH          lo0
+    </code></pre><br>
+<p>In my case the default entry has a gateway of 10.71.14.1 that means simply that the default gateway for this system is 10.71.14.1.</p>
+</section>
+
+
+
+<section>
+<h2>Flickering External Monitor</h2>
+<p>Set the refresh rate on the Macbook monitor to the same refresh rate of the Samsung monitor in this case it is 60Hz.</p>
+</section>
+
+
+<section>
+    <h2>Network Security</h2>
+    <p></p>
+        <h3>Find</h3>
+            <p>Looking for available smb share on network.</p>
+            <pre><code>
+            findsmb
+            nmblookup -S PAESINO
+            </code></pre><br>
+            <p>If you wish to explore the network, you could start by nmapping and looking for open port 139, assuming our LAN is 192.168.0.1-255 and we have 6 computers:</p>
+            <pre><code>
+            nmap -sS -O 192.168.99.1-6 -p 139
+            </code></pre><br>
+                <p class="indentEntireBlock20">Once you know all the servers having the SAMBA port open, the next stage is to find out what these machine's Netbios names are. We'll start with the machine at 192.168.99.114:</p>
+                <pre class="indentEntireBlock20"><code>
+                nmblookup -A 192.168.99.114 -n
+                </code></pre><br>
+                    <p class="indentEntireBlock40">Now that we've got the computer name, say MACBOOKPRO-3AD1, to investigate its shares use the diagnostic program smbclient with the -N flag to suppress the password prompt (password not required):</p>
+                    <pre class="indentEntireBlock40"><code>
+                    smbclient -L \\MACBOOKPRO-3AD1 -I 192.168.99.114 -N 
+                    </code></pre><br>
+</section>
+
+
+
+<section>
+<h2>Mounting USB on Debian Linux</h2>
+<p>Create a directory where the file system is to be mounted.</p>
+<pre><codde>
+cd /mnt
+ls
+sudo mkdir /mnt/usb
+ls -al
+sudo groups ethan
+chown ethan:ethan /mnt/usb
+ls -al
+</codde></pre><br>
+<p>Befor inserting the disk onto the usb port run <code>lsblk</code> to see all available device on the system.</p>
+<pre><code>
+lsblk
+</code></pre><br>
+<p>Insert the USB drive to the system and run <code>lsblk</code> again and compare the changes between the privious command and now. You should see a new listing such as <code>sdd -> sdd1</code>. Now run the mount command on the device that you just notice.</p>
+<pre><code>
+lsblk
+</code></pre><br>
+<p>Suppose a USB thumbdrive is plugged in, and a device /dev/da0s1 appears. I take up to 15 minutes or more for the usb to show up on <code>lsblk</code> command. I don't know maybe it require time to read the file system on the USB before it given a block location.</p>
+<pre><code>
+sudo mount /dev/sdd1 /mnt/usb   
+cd /mnt/usb
+ls -l
+</code></pre><br>
+<p>When you're done, just fire off:</p>
+<pre><code>
+sudo umount /mnt/usb
+</code></pre>
+<ul>
+    <li>Execute this command directly from inside of <code>/mnt/usb</code> directory will result in <code>target is busy</code> error.</li>
+</ul>
+
+
+<p>Strange this command seem to make the usb block appear quicker.</p>
+<pre><code>
+sudo dmesg | grep usb
+</code></pre><br>
+</section>
+
+
+<section>
+<h2>RSYNC USB's VIDEO file to destination</h2>
+<p>Create distination folder</p>
+<pre><code>
+cd /datapool/jellyfin/vdoProduction/capture
+ls -lt
+ls -ltr
+ls -ltra    #a=list all hidden files
+mkdir 20240704sanding
+ls -lt
+cd 20240704sanding
+</code></pre><br>
+<p>Rename if need</p>
+<pre><code>
+mv 20240704sanding/ 20240904sanding/
+</code></pre><br>
+<p>Sort by type USB's file</p>
+<pre><code>
+cd /mnt/usb/PRIVATE/M4ROOT/CLIP
+ls -lX
+</code></pre><br>
+<p>Delete all files with extension <code>.XML</code></p>
+<pre><code>
+find . -name "*.XML" -type f
+sudo find . -name "*.XML" -type f -delete
+ls -l
+</code></pre><br>
+<p>RSYNC USB's file to distination location</p>
+<pre><code>
+    rsync -nvrPh /mnt/usb/PRIVATE/M4ROOT/CLIP/ /datapool/jellyfin/vdoProduction/capture/20250516cleanTapeRustreformer
+    rsync -vcrPh /mnt/usb/PRIVATE/M4ROOT/CLIP/ /datapool/jellyfin/vdoProduction/capture/20250516cleanTapeRustreformer
+</code></pre><br>
+<p>Copy only non-hidden files from current directory to destination directory.</p>
+    <pre><code>
+    rsync --dry-run -r --exclude=".*" -h --progress --info=progress2 ./ /datapool/jellyfin/vdoProduction/capture/20250324dryerNoise
+    rsync -r --exclude=".*" -h --progress --info=progress2 ./ /datapool/jellyfin/vdoProduction/capture/20250324dryerNoise
+    </code></pre><br>
+<p>RSYNC file with names starting with a specific date.</p>
+<pre><code>
+    rsync -nvcrPh /mnt/usb/PRIVATE/M4ROOT/CLIP/ /datapool/jellyfin/vdoProduction/capture/20250514sandingRust --include "20250514*" --exclude "*"
+    rsync -vcrPh /mnt/usb/PRIVATE/M4ROOT/CLIP/ /datapool/jellyfin/vdoProduction/capture/20250514sandingRust --include "20250514*" --exclude "*"
+</code></pre><br>
+
+<h3>Confirm transfered</h3>
+<p>Check the new folders for files</p>
+<pre><code>
+    /datapool/jellyfin/vdoProduction/capture/20250516cleanTapeRustreformer$ ls
+</code></pre><br>
+<h4>Files comparison</h4>
+<pre><code>
+    find /mnt/usb/PRIVATE/M4ROOT/CLIP/ -maxdepth 1 -type f -printf '%s %f\n' | sort -k 2 > ~/source_sizes_sorted_by_name.txt
+    find /datapool/jellyfin/vdoProduction/capture/20250516cleanTapeRustreformer/ -maxdepth 1 -type f -printf '%s %f\n' | sort -k 2 > ~/destination_sizes_sorted_by_name.txt 
+    diff -s ~/source_sizes_sorted_by_name.txt ~/destination_sizes_sorted_by_name.txt 
+</code></pre><br>
+<p>File with names starting with a specific date.</p>
+<pre><code>
+    find /mnt/usb/PRIVATE/M4ROOT/CLIP/ -maxdepth 1 -name "20250514*" -type f -printf '%s %f\n' | sort -k 2 > ~/source_sizes_sorted_by_name.txt
+    find /datapool/jellyfin/vdoProduction/capture/20250514sandingRust/ -maxdepth 1 -name "20250514*" -type f -printf '%s %f\n' | sort -k 2 > ~/destination_sizes_sorted_by_name.txt
+    diff -s ~/source_sizes_sorted_by_name.txt ~/destination_sizes_sorted_by_name.txt
+</code></pre><br>
+<p>Delete <code>.txt</code> files:</p>
+<pre><code>
+    sudo rm /home/ethan/*.txt
+</code></pre><br>
+<h4>Using <code>cmp -l</code></h4>
+<p>Randomly select a file that is present in both the source and destination and compare. The more file you compare the better the chances.</p>
+<pre><code>
+    cmp -l /mnt/usb/PRIVATE/M4ROOT/CLIP/20250514_fx300397.MP4 /datapool/jellyfin/vdoProduction/capture/20250514sandingRust/20250514_fx300397.MP4 && echo "Files are identical" || echo "Files are different"
+</code></pre><br>
+<h4>Use Jellyfin to play to video to make sure that the file are not corrupt.</h4>
+<p>Simply launch your preferred web browser and enter the IP address of your Debian server followed by the default Jellyfin port 8096:</p><br>
+<pre><code>
+http://192.168.99.69:8096
+/datapool/jellyfin/vdoProduction/capture/20250514sandingRust$ find . -maxdepth 1 -type f ! -name ".*" | wc -l
+</code></pre><br>
+</ul>
+</ul>
+<h4>Delete source file</h4>
+<p><strong>MAKE SURE</strong> there are no photo taken on this drive or <code>DCIM</code> directory at <code>/mnt/usb/</code>.</p>
+<pre><code>
+    find /mnt/usb/PRIVATE/M4ROOT/CLIP/ -maxdepth 1 -type f -print
+    sudo find /mnt/usb/PRIVATE/M4ROOT/CLIP/ -maxdepth 1 -type f -delete
+    ls
+    cd /mnt/usb
+    ls
+    sudo rm -rf *
+    ls
+    ls -al
+</code></pre><br>
+<p>File with names starting with a specific string.</p>
+<pre><code>
+    find /mnt/usb/PRIVATE/M4ROOT/CLIP/ -maxdepth 1 -name "20250514*" -type f -print
+    sudo find /mnt/usb/PRIVATE/M4ROOT/CLIP/ -maxdepth 1 -name "20250514*" -type f -delete
+</code></pre><br>
+<p>Move all files starting with a certain string from multiple subdirectories into one directory. Go inside the top level of the directory containing the files and sub-directories. This will not can not move file with spaces in their name.</p>
+<pre><code>
+cd /datapool/jellyfin/vdoProduction/capture/20240917primerSanding
+ls -l
+find . -name '20240918*' -type f
+find . -name '20240918*' -exec mv -n -v {} /datapool/jellyfin/vdoProduction/capture/20240918primerFiller/ \;
+ls -l
+cd /datapool/jellyfin/vdoProduction/capture/20240918primerFiller
+ls -l
+</code></pre><br>
+</section>
+
+<section>
+    <h2>RSYNC USB's PHOTO file to destination</h2>
+    <p>Create distination folder</p>
+    <pre><code>
+    cd /datapool/photoPrism/originals/descriptiveFolders/chiara
+    ls -lt
+    ls -ltr
+    mkdir xmasConcert2024
+    cd xmasConcert2024/
+    ls
+    </code></pre><br>
+    <p>Rename if need</p>
+    <pre><code>
+    mv xmasConcert2024/ xmasConcert20241213/
+    </code></pre><br>
+    <p>Sort by type USB's file</p>
+    <pre><code>
+    cd /mnt/usb/DCIM/100MSDCF
+    ls -lX
+    </code></pre><br>
+    <p>Delete all files with extension <code>.XML</code></p>
+    <pre><code>
+    find . -name "*.XML" -type f
+    sudo find . -name "*.XML" -type f -delete
+    ls -l
+    </code></pre><br>
+    <p>RSYNC USB's file to distination location</p>
+    <pre><code>
+        rsync -nvrPh /mnt/usb/DCIM/100MSDCF/ /datapool/photoPrism/originals/descriptiveFolders/leonardo/graduation2025
+        rsync -vcrPh /mnt/usb/DCIM/100MSDCF/ /datapool/photoPrism/originals/descriptiveFolders/leonardo/graduation2025
+    </code></pre><br>
+    <h3>Confirm transfered</h3>
+<p>Check the new folders for files</p>
+<pre><code>
+    /datapool/photoPrism/originals/descriptiveFolders/leonardo/graduation2025$ find . -maxdepth 1 -type f ! -name ".*" | wc -l
+    /mnt/usb/DCIM/100MSDCF$ find . -maxdepth 1 -type f ! -name ".*" | wc -l
+</code></pre><br>
+<h4>Files comparison</h4>
+<pre><code>
+    find /mnt/usb/DCIM/100MSDCF -maxdepth 1 -type f -printf '%s %f\n' | sort -k 2 > ~/source_sizes_sorted_by_name.txt
+    find /datapool/photoPrism/originals/descriptiveFolders/leonardo/graduation2025 -maxdepth 1 -type f -printf '%s %f\n' | sort -k 2 > ~/destination_sizes_sorted_by_name.txt
+    diff -s ~/source_sizes_sorted_by_name.txt ~/destination_sizes_sorted_by_name.txt 
+</code></pre><br>
+
+<p>Delete <code>.txt</code> files:</p>
+<pre><code>
+    sudo rm /home/ethan/*.txt
+</code></pre><br>
+<h4>Using <code>cmp -l</code></h4>
+<p>Randomly select a file that is present in both the source and destination and compare. The more file you compare the better the chances.</p>
+<pre><code>
+    cmp -l /mnt/usb/DCIM/100MSDCF/DSC00553.ARW /datapool/photoPrism/originals/descriptiveFolders/leonardo/graduation2025/DSC00553.ARW && echo "Files are identical" || echo "Files are different"
+</code></pre><br>
+<h4>Use PhotoPrism to view picture to make sure that the file are not corrupt.</h4>
+<p>Start photoPrism</p>
+<pre><code>
+cd /docker
+sudo docker compose up -d
+</code></pre><br>
+<p>Launch your preferred web browser and enter the IP address of your Debian server followed by the default PhotoPrism port 2342:</p><br>
+    <pre><code>
+    http://192.168.99.69:2342
+    </code></pre><br>
+    <ul>
+    <li>Click on Library and INDEX</li>
+    <li>Select All Orginals</li>
+    <li>Look at the Search bar and note the number of photo currently available</li> 12382
+    <li>Tick Complete Rescan</li>
+    <li>Click START</li>
+    </ul>
+<p>Verify the number of photo available:</p>
+<p>There should be a larger number of photos on the <code>Search</code> bar now but not neccessary the same number as the new file being created on the destination physical directory.</p>
+    <ul>
+    <li>Click on Search you'll see all the latest photo.</li>
+    </ul>
+<p>View your photos based on their physical directory location.</p>
+<ol>
+    <li>Use the "Originals" section (File Browser):</li>
+    <ul>
+        <li>Go to "Library" in the main navigation. Open the pull-down manue.</li>
+        <li>You should find "Originals" (sometimes labeled as "Files" or similar).</li>
+        <li>This section provides a hierarchical view of your originals directory, much like a traditional file browser. You can click on folders to open them and see the files within.</li>
+        <li>This is generally the most direct way to see your photos organized by their exact folder structure.</li>
+    </ul>
+    <li>Use the "Folders" section:</li>
+    <ul>
+        <li>In the PhotoPrism web interface, look for a section in the main navigation (usually on the left sidebar) called "Folders".</li>
+        <li>Clicking on "Folders" will display a list of the top-level directories within your configured PhotoPrism "originals" folder.</li>
+        <li>You can then navigate into subfolders by clicking on them. This allows you to browse your physical folder structure directly.</li>
+        <li><strong>Note</strong>: While you can browse folders here, the "Folders" view in PhotoPrism is generally flat (meaning it shows immediate subfolders, but not a full hierarchical tree in the navigation pane itself). You click to descend into each level.</li>
+    </ul>
+</ol>
+<h4>Delete source file</h4>
+<p><strong>MAKE SURE</strong> there are no video taken on this drive or <code>CLIP</code> directory at <code>/mnt/usb/PRIVATE/M4ROOT/CLIP</code>.</p>
+<pre><code>
+    find /mnt/usb/DCIM/100MSDCF -maxdepth 1 -type f -print
+    sudo find /mnt/usb/DCIM/100MSDCF -maxdepth 1 -type f -delete
+    ls
+    cd /mnt/usb
+    ls
+    sudo rm -rf *
+    ls
+    ls -al
+</code></pre><br>
+</section>
+
+<p><br></p>
+<p><br></p>
+
+
+
+
+
+
+</body>
+</html>
 
